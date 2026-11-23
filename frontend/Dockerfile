@@ -1,14 +1,15 @@
+FROM node:20-alpine AS build
 
-FROM node:20-alpine AS builder
 WORKDIR /app
-COPY package*.json ./
+
+RUN apk add --no-cache git
+RUN git clone https://github.com/MattuSani/SomeBankingApp.git /tmp/repo
+WORKDIR /tmp/repo/frontend
+
 RUN npm ci
-COPY . .
 RUN npm run build
 
-FROM nginx:alpine-slim
-WORKDIR /usr/share/nginx/html
-# Copia esclusiva dell'output compilato
-COPY --from=builder /app/dist .
+FROM nginx:alpine
+COPY --from=build /tmp/repo/frontend/dist /usr/share/nginx/html
 EXPOSE 80
 CMD ["nginx", "-g", "daemon off;"]
