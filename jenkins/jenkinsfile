@@ -1,0 +1,16 @@
+pipeline {
+    agent any
+
+    stages {
+        stage('Clone & Build') {
+            steps {
+                sh '''
+                    rm -rf repo_build
+                    git clone https://github.com/MattuSani/SomeBankingApp.git repo_build
+                    docker build -t somebanking-fe:jenkins -f repo_build/frontend/Dockerfile repo_build/frontend
+                    docker build -t somebanking-be:jenkins -f repo_build/backend/Dockerfile repo_build/backend
+                '''
+            }
+        }
+    }
+}
